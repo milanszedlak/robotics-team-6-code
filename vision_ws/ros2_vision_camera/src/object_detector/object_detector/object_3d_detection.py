@@ -456,19 +456,7 @@ class Object3DDetector(Node):
 
     def __init__(self):
 
-        super().__init__('object_3d_detector')
-
-        # Do not authorize autonomous movement merely because a coloured
-        # RGB-D candidate was detected. Enable only after camera/arm TF,
-        # grasp pose and collision clearances have been verified.
-        self.enable_grasp_candidates = bool(
-            self.declare_parameter('enable_grasp_candidates', False).value
-        )
-        if self.enable_grasp_candidates:
-            self.get_logger().warning(
-                'GRASP CANDIDATES ENABLED: depth/size quality is not a '
-                'validated collision-safe grasp pose.'
-            )
+        super().__init__('object_3d_detection')
 
         self.bridge = CvBridge()
 
@@ -1318,18 +1306,13 @@ class Object3DDetector(Node):
                         block = BlockTarget()
                         block.header = msg.header
                         block.color = colour.lower()
-                        # Deterministic RGB-D quality score, NOT a calibrated
-                        # probability. Passed HSV, size and valid-depth checks.
-                        block.confidence = float(min(
-                            0.85, 0.55 + 0.30 * observed['valid_ratio']
-                        ))
-                        block.should_grasp = self.enable_grasp_candidates
+                        block.should_grasp = False  # Interface test only: no arm motion.
+                        block.confidence = 0.0      # HSV detector has no calibrated confidence.
                         block.center = Point(x=float(X), y=float(Y), z=float(z))
 
-                        # Arm interface convention: all-zero corners mean
-                        # 'not measured'; never invent grasp geometry.
+                        # NaN means "not measured"; never fabricate corners.
                         block.corners = [
-                            Point(x=0.0, y=0.0, z=0.0)
+                            Point(x=float('nan'), y=float('nan'), z=float('nan'))
                             for _ in range(4)
                         ]
                         blocks_msg.blocks.append(block)
@@ -1387,9 +1370,8 @@ class Object3DDetector(Node):
                                     y=float(top_c[1]),
                                     z=float(top_c[2])
                                 )
-                                # Grasp permission still follows the explicit
-                                # safety parameter above.
-                                block.should_grasp = self.enable_grasp_candidates
+                                # Keep False: interface/TF tests only.
+                                block.should_grasp = False
 
                     # Throttle logs instead of printing at video frame rate.
                     if time.monotonic() - self.last_corner_debug_log >= 2.0:
@@ -1589,8 +1571,7 @@ class Object3DDetector(Node):
         # Publish one batch only for a valid RGB/depth pair. An empty
         # array here means no objects yielded valid 3D candidates despite
         # receiving synchronised image data; it never means the depth frame
-        # was stale or missing. Grasp eligibility is opt-in and disabled
-        # unless enable_grasp_candidates was explicitly set to true.
+        # was stale or missing. All should_grasp flags remain False.
         self.blocks_pub.publish(blocks_msg)
 
         cv2.imshow(
