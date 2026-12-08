@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- ========================================================== -->
+    <!-- Physical RPLIDAR description                               -->
+    <!-- ========================================================== -->
+
+    <xacro:macro name="physical_rplidar"
+                 params="parent frame_id x y z roll pitch yaw">
+
+        <!-- ====================================================== -->
+        <!-- LiDAR coordinate frame                                 -->
+        <!-- ====================================================== -->
+
+        <link name="${frame_id}"/>
+
+        <!-- ====================================================== -->
+        <!-- LiDAR mounting transformation                          -->
+        <!-- ====================================================== -->
+
+        <joint name="${frame_id}_joint" type="fixed">
+
+            <parent link="${parent}"/>
+
+            <child link="${frame_id}"/>
+
+            <origin xyz="${x} ${y} ${z}"
+                    rpy="${roll} ${pitch} ${yaw}"/>
+
+        </joint>
+
+    </xacro:macro>
+
+</robot>
