@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:macro name="rplidar" params="parent x y z">
+
+    <!-- LiDAR link -->
+    <link name="laser">
+
+      <visual>
+        <geometry>
+          <cylinder radius="0.038" length="0.04"/>
+        </geometry>
+
+        <material name="lidar_black">
+          <color rgba="0.1 0.1 0.1 1.0"/>
+        </material>
+      </visual>
+
+    </link>
+
+    <!-- Fixed mounting joint -->
+    <joint name="laser_joint" type="fixed">
+
+      <parent link="${parent}"/>
+      <child link="laser"/>
+
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+
+    </joint>
+
+    <!-- Gazebo LiDAR sensor -->
+    <gazebo reference="laser">
+
+      <sensor name="rplidar" type="gpu_lidar">
+
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <update_rate>12</update_rate>
+
+        <topic>/scan</topic>
+        <gz_frame_id>laser</gz_frame_id>
+
+        <lidar>
+
+          <scan>
+            <horizontal>
+              <samples>1800</samples>
+              <resolution>1</resolution>
+              <min_angle>-${pi}</min_angle>
+              <max_angle>${pi}</max_angle>
+            </horizontal>
+          </scan>
+
+          <range>
+            <min>0.15</min>
+            <max>16.0</max>
+            <resolution>0.001</resolution>
+          </range>
+
+        </lidar>
+
+      </sensor>
+
+    </gazebo>
+
+  </xacro:macro>
+
+</robot>

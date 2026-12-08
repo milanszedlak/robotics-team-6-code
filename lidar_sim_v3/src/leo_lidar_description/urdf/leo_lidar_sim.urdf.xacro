@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro"
+       name="leo_lidar_sim">
+
+  <!-- Local Leo Rover description -->
+  <xacro:include
+    filename="leo_macros.xacro"/>
+
+  <!-- Custom LiDAR description -->
+  <xacro:include filename="rplidar.xacro"/>
+
+  <!-- Configurable LiDAR mounting position -->
+  <xacro:arg name="lidar_x" default="0.15"/>
+  <xacro:arg name="lidar_y" default="0.0"/>
+  <xacro:arg name="lidar_z" default="0.10"/>
+
+  <!-- Optional camera configuration -->
+  <xacro:arg name="enable_camera" default="true"/>
+
+  <!-- Create simulated Leo Rover -->
+  <xacro:leo_sim
+    robot_ns=""
+    fixed="false"
+    mecanum_wheels="false"
+    enable_camera="$(arg enable_camera)"/>
+
+  <!-- Attach LiDAR to Leo Rover -->
+  <xacro:rplidar
+    parent="base_link"
+    x="$(arg lidar_x)"
+    y="$(arg lidar_y)"
+    z="$(arg lidar_z)"/>
+
+</robot>
